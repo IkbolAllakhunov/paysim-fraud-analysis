@@ -78,6 +78,19 @@ FROM (
 ) w
 WHERE cnt_24h >= 3;
 
+-- R6: стоп-лист получателей, фрод на счёт подтверждён в один из прошлых дней
+INSERT INTO alerts
+SELECT t.id, 'R6_dest_stoplist'
+FROM tx t
+WHERE t.type IN ('TRANSFER', 'CASH_OUT')
+  AND EXISTS (
+      SELECT 1
+      FROM tx f
+      WHERE f.name_dest = t.name_dest
+        AND f.is_fraud = 1
+        AND f.day < t.day
+  );
+
 -- COMBO: R1 и R3b вместе
 INSERT INTO alerts
 SELECT DISTINCT id, 'COMBO'
